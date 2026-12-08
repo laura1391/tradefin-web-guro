@@ -3,6 +3,7 @@
 import { startTransition, useActionState, useEffect, useState, type FormEvent } from "react";
 import { addReview } from "@/app/buyers/[id]/actions";
 import Notice from "@/components/Notice";
+import { ambiguousWord } from "@/lib/dday";
 
 // 확인 기록 입력 칸. 검사는 서버 액션이 한다(maxLength · required 없음).
 export type ReviewState = { ok: boolean; message: string };
@@ -12,11 +13,18 @@ const STATUSES = ["확인 필요", "확인 완료", "보류"] as const;
 export default function ReviewForm({ buyerId }: { buyerId: string }) {
   const [state, formAction, pending] = useActionState(addReview, INITIAL);
   const [memo, setMemo] = useState("");
+  const [due, setDue] = useState("");
 
-  // 저장되면 메모만 비운다(상태 · 별명은 남긴다).
+  // 저장되면 메모와 그 메모의 입금 예정일만 비운다(상태 · 별명은 남긴다).
   useEffect(() => {
-    if (state.ok) setMemo("");
+    if (state.ok) {
+      setMemo("");
+      setDue("");
+    }
   }, [state]);
+
+  // '다음 주'처럼 날짜가 정해지지 않은 말 — 날짜를 짐작해 채우지 않고 안내만 한다.
+  const vague = due ? null : ambiguousWord(memo);
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -61,6 +69,26 @@ export default function ReviewForm({ buyerId }: { buyerId: string }) {
         <p className={`num mt-1 text-right text-sm ${over ? "font-semibold text-warn" : "text-muted"}`}>
           {memo.length}/200
         </p>
+      </div>
+
+      <div>
+        <label htmlFor="review-due" className="text-sm font-semibold text-ink">
+          입금 예정일(선택)
+        </label>
+        <input
+          id="review-due"
+          name="dueDate"
+          type="date"
+          value={due}
+          onChange={(e) => setDue(e.target.value)}
+          className="mt-2 block min-h-11 w-full rounded-md border border-line bg-bg px-3 text-ink sm:w-60"
+        />
+        {vague ? (
+          <p className="mt-2 text-sm text-warn">
+            메모의 &lsquo;{vague}&rsquo;는 날짜로 바꾸지 않습니다. 정해진 날이 있으면 위 달력에서 골라 주세요(비워 두면 예정일
+            없이 저장).
+          </p>
+        ) : null}
       </div>
 
       <div>

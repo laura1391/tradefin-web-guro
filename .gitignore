@@ -48,5 +48,6 @@ next-env.d.ts
 
 # 내 PC에만 두는 것
 /workbench/private/
+/backups/
 .claude/settings.local.json
 CLAUDE.local.md

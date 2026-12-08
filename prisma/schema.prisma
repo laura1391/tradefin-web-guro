@@ -39,6 +39,8 @@ model Review {
   memo      String
   reviewer  String
   createdAt DateTime @default(now())
+  dueDate   DateTime?
+  paidAt    DateTime?
 
   @@index([buyerId])
 }

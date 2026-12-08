@@ -1,10 +1,13 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import DueBadge from "@/components/DueBadge";
+import DueControls from "@/components/DueControls";
 import GradeBadge from "@/components/GradeBadge";
 import PageHeader from "@/components/PageHeader";
 import ReviewForm from "@/components/ReviewForm";
 import { getBuyer } from "@/lib/buyers";
+import { ambiguousWord, dueInfo, kstDay } from "@/lib/dday";
 import { int, kst, pct, usd } from "@/lib/format";
 import { getReviews } from "@/lib/reviews";
 
@@ -38,7 +41,15 @@ export default async function Page({ params }: Props) {
   const { id } = await params;
   const b = await getBuyer(id);
   if (!b) notFound();
-  const reviews = (await getReviews(b.id)).map((r) => ({ ...r, at: kst(r.createdAt) }));
+  const now = new Date();
+  const reviews = (await getReviews(b.id)).map((r) => ({
+    ...r,
+    at: kst(r.createdAt),
+    due: dueInfo(r.dueDate, r.paidAt, now),
+    dueValue: r.dueDate ? kstDay(r.dueDate) : "",
+    paidText: r.paidAt ? kst(r.paidAt) : null,
+    vague: r.dueDate ? null : ambiguousWord(r.memo),
+  }));
 
   const cells: { label: string; value: ReactNode; num?: boolean }[] = [
     { label: "나라", value: b.countryKo },
@@ -103,11 +114,21 @@ export default async function Page({ params }: Props) {
           <ul className="space-y-2">
             {reviews.map((r) => (
               <li key={r.id} className="rounded-lg border border-line bg-bg p-3">
-                <StatusBadge status={r.status} />
+                <div className="flex flex-wrap items-center gap-2">
+                  <StatusBadge status={r.status} />
+                  {r.due ? <DueBadge label={r.due.label} tone={r.due.tone} /> : null}
+                  {r.due?.dueText ? <span className="num text-sm text-muted">입금 예정일 {r.due.dueText}</span> : null}
+                </div>
                 <p className="mt-2 whitespace-pre-line text-ink">{r.memo}</p>
                 <p className="num mt-1 text-sm text-muted">
                   {r.reviewer} · {r.at}
                 </p>
+                {r.vague && !r.paidAt ? (
+                  <p className="mt-2 text-sm text-warn">
+                    메모에 &lsquo;{r.vague}&rsquo;가 있습니다 — 날짜는 짐작하지 않으니, 정해지면 아래에서 입금 예정일을 골라 주세요.
+                  </p>
+                ) : null}
+                <DueControls reviewId={r.id} due={r.dueValue} paidText={r.paidText} />
               </li>
             ))}
           </ul>
