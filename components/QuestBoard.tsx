@@ -128,7 +128,7 @@ export default function QuestBoard({ cards, lastAt }: { cards: QuestCard[]; last
                 <Link
                   href={`/buyers/${c.id}`}
                   className={`flex min-h-11 items-start justify-between gap-3 rounded-lg border p-3 ${
-                    stamped ? "border-grade-s bg-bg" : "border-line bg-surface"
+                    stamped ? "border-2 border-grade-c bg-bg" : "border-line bg-surface"
                   }`}
                 >
                   <span className="min-w-0">
@@ -140,7 +140,7 @@ export default function QuestBoard({ cards, lastAt }: { cards: QuestCard[]; last
                   </span>
                   {stamped ? (
                     <span
-                      className={`inline-flex shrink-0 items-center rounded-md border-2 border-grade-s px-2 py-1 text-sm font-bold text-grade-s transition-all duration-500 ${stampMotion} ${
+                      className={`inline-flex shrink-0 items-center rounded-md border-2 border-grade-c bg-grade-c px-2 py-1 text-sm font-bold text-white transition-all duration-500 ${stampMotion} ${
                         party ? "motion-safe:animate-bounce" : ""
                       }`}
                       style={party ? { animationDelay: `${(i % 6) * 120}ms` } : undefined}

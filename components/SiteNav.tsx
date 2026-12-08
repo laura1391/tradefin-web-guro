@@ -4,7 +4,7 @@ import Link from "next/link";
 export const NAV_ITEMS: { href: string; label: string }[] = [
   { href: "/", label: "홈" },
   { href: "/buyers", label: "바이어" },
-  { href: "/quest", label: "도장 깨기" },
+  { href: "/quest", label: "C등급 바이어 목록" },
   { href: "/reviews", label: "확인 기록" },
 ];
 
