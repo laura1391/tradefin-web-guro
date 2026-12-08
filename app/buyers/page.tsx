@@ -8,6 +8,8 @@ import { getBuyers, type Buyer } from "@/lib/buyers";
 import { int, pct, usd } from "@/lib/format";
 import { byRegion, filterByGrade, gradeCounts, isGrade, kpis, topRisk } from "@/lib/metrics";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = { title: "바이어" };
 
 function BuyerLink({ b, rank }: { b: Buyer; rank?: number }) {

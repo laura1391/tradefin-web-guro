@@ -1,6 +1,6 @@
-import data from "@/data/buyers.json";
+import { db } from "@/lib/db";
 
-// 바이어 데이터 읽기(서버 전용). 지금은 JSON, 5일차에 DB로 바꿀 때 두 함수의 속만 바뀐다.
+// 바이어 데이터 읽기(서버 전용). 5일차부터 Supabase DB에서 읽는다 — 함수 이름 · 인자 · 모양은 4일차 그대로.
 export type Buyer = {
   id: string;
   name: string;
@@ -20,13 +20,10 @@ export type Buyer = {
   signals: string[];
 };
 
-const buyers = data as Buyer[];
-
 export async function getBuyers(): Promise<Buyer[]> {
-  return buyers;
+  return db().buyer.findMany({ orderBy: { id: "asc" } });
 }
 
 export async function getBuyer(id: string): Promise<Buyer | null> {
-  const key = id.toUpperCase();
-  return buyers.find((b) => b.id === key) ?? null;
+  return db().buyer.findUnique({ where: { id: id.toUpperCase() } });
 }
